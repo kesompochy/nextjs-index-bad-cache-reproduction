@@ -40,4 +40,4 @@ Confirmed on Next.js 16.2.1. Likely affects any version with the `/index` → `/
 - `/` page exists with ISR (`revalidate > 0` via fetch or route config)
 - `[slug]` dynamic route exists with `dynamicParams = true`
 - `[slug]` calls `notFound()` for unknown slugs
-- No game/item with slug `"index"` exists
+- No item with slug `"index"` exists in the valid slugs
