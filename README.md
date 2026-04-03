@@ -16,24 +16,30 @@ After the cache is poisoned, all subsequent requests to `/` return 404.
 ## Reproduction
 
 ```sh
-docker compose up --build -d
+npm install
+npm run build
+npm start
 ```
 
-Then:
+Then in another terminal:
 
 ```sh
-docker exec nextjs-index-bad-cache-reproduction-app-1 sh -c '
-wget -q -O /dev/null http://localhost:3000/index && sleep 2 &&
-wget -q -O /dev/null -S http://localhost:3000/ 2>&1 | grep "HTTP/"
-'
+# Request /index — this poisons the / cache
+curl http://localhost:3000/index
+
+# Wait for background revalidation
+sleep 2
+
+# Top page is now 404
+curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/
 ```
 
-Expected: `HTTP/1.1 200 OK`
-Actual: `HTTP/1.1 404 Not Found`
+Expected: `200`
+Actual: `404`
 
 ## Affected Versions
 
-Confirmed on Next.js 16.2.1. Likely affects any version with the `/index` → `/` normalization in the ISR cache key path.
+Confirmed on Next.js 16.2.1 and canary (16.2.1-canary.18).
 
 ## Conditions
 
